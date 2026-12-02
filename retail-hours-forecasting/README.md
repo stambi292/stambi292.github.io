@@ -24,7 +24,7 @@ I forecast daily and hourly revenue from **232,679 real transaction lines** (a F
 
 - **The gradient-boosting model cut forecast error** by about 18% at daily level and about 20% at hourly level compared with the baseline.
 - **Holt-Winters did poorly.** It could not handle the summer level shift because no summer peak existed in its training window, so I kept the feature-based model.
-- **20 of 81 open hours per week lose money** under the base assumptions (60% margin, €25 per open hour). They are the 13:00 hour before the lunch break, the last hour at 19:00, the 7:00 opening on Tue–Thu, and a few 15:00 stragglers.
+- **20 of 77 open hours per week lose money** under the base assumptions (60% margin, €25 per open hour). They are the 13:00 hour before the lunch break, the last hour at 19:00, the 7:00 opening on Tue–Thu, and a few 15:00 stragglers.
 - **Cutting them would add about €375 per week** in contribution (about €19,500 a year), measured on actual holdout revenue.
 - **The morning hours (8:00–12:00) are clearly profitable** under every cost scenario.
 

@@ -4,116 +4,247 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Retail Hours-of-Operation Forecasting</title>
-<meta name="description" content="Forecasting hourly store revenue from 232,679 real transactions to decide which opening hours are profitable.">
+<meta name="description" content="Interactive: forecasting hourly store revenue from 232,679 real transactions to decide which opening hours are profitable.">
 <meta name="author" content="Stephen tAMBI">
 <meta property="og:title" content="Which opening hours actually pay?">
-<meta property="og:description" content="Daily and hourly revenue forecasts on 232,679 retail transactions, turned into an hours-of-operation decision.">
+<meta property="og:description" content="Interactive daily and hourly revenue forecasts on 232,679 retail transactions, turned into an hours-of-operation decision.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://stambi292.github.io/retail-hours-forecasting/">
 <meta property="og:image" content="https://stambi292.github.io/retail-hours-forecasting/images/preview.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
-:root{--bg:#f6f4ef;--panel:#fff;--ink:#1b1b1b;--ink-2:#4a4a4a;--muted:#7d7d7d;--line:#e4e0d8;--accent:#d6336c;--accent-soft:#fbe7ee;--good:#1e7d55;
+:root{--bg:#f6f4ef;--panel:#fff;--ink:#1b1b1b;--ink-2:#4a4a4a;--muted:#7d7d7d;--line:#e4e0d8;--grid:#efece6;
+--accent:#d6336c;--accent-soft:#fbe7ee;--good:#1e7d55;--good-bg:#d9f0e4;--bad:#c0392b;--bad-bg:#f8dcd7;--neutral:#bdbdbd;--hw:#e69b00;
 --fd:"Schibsted Grotesk","Segoe UI",system-ui,sans-serif;--fb:"Source Sans 3","Segoe UI",system-ui,sans-serif;--fm:"JetBrains Mono",ui-monospace,Consolas,monospace}
-@media (prefers-color-scheme:dark){:root{--bg:#141414;--panel:#1d1d1d;--ink:#f0f0f0;--ink-2:#c2c2c2;--muted:#8c8c8c;--line:#2f2f2f;--accent:#ff5c8f;--accent-soft:#3a1a25;--good:#4ad296}
-img.chart{background:#fff;border-radius:8px}}
+@media (prefers-color-scheme:dark){:root{--bg:#131313;--panel:#1d1d1d;--ink:#f0f0f0;--ink-2:#c2c2c2;--muted:#8c8c8c;--line:#2f2f2f;--grid:#262626;
+--accent:#ff5c8f;--accent-soft:#3a1a25;--good:#4ad296;--good-bg:#173a29;--bad:#ff7a6b;--bad-bg:#43201b;--neutral:#5a5a5a;--hw:#ffb732}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--fb)}
-.wrap{max-width:960px;margin:0 auto;padding:0 20px}
-header{background:var(--accent);color:#fff;padding:22px 0 40px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 18px}
+header{background:var(--accent);color:#fff;padding:22px 0 44px}
 header a{color:#fff;opacity:.85;text-decoration:none;font-family:var(--fm);font-size:13px}
-.kicker{font-family:var(--fm);font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin:26px 0 6px;opacity:.9}
+.kicker{font-family:var(--fm);font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin:24px 0 6px;opacity:.9}
 h1{font-family:var(--fd);font-weight:800;font-size:clamp(32px,6vw,54px);line-height:1.05;margin:0 0 12px}
-header p{max-width:680px;margin:0;font-size:19px}
-.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:-22px 0 34px}
-.num{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
-.num b{display:block;font-family:var(--fd);font-size:32px;color:var(--accent);line-height:1.1}
-.num span{color:var(--ink-2);font-size:15px}
-h2{font-family:var(--fd);font-size:26px;margin:38px 0 8px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin:14px 0}
-img.chart{width:100%;height:auto;display:block}
-table{width:100%;border-collapse:collapse;font-size:16px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
-th{font-family:var(--fm);font-size:12px;text-transform:uppercase;color:var(--muted)}td.n{font-family:var(--fm);text-align:right}th.n{text-align:right}
-tr.best td{font-weight:700;color:var(--accent)}
+header p{max-width:700px;margin:0;font-size:19px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:-24px 0 30px}
+.num{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.num b{display:block;font-family:var(--fd);font-size:30px;color:var(--accent);line-height:1.1;transition:color .2s}
+.num span{color:var(--ink-2);font-size:14.5px}
+h2{font-family:var(--fd);font-size:26px;margin:40px 0 6px}
+.sub{color:var(--ink-2);margin:0 0 12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0;position:relative}
+.toggles{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tg{font:600 14px var(--fb);border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.tg i{width:12px;height:3px;border-radius:2px;display:inline-block}
+.tg[aria-pressed="false"]{opacity:.45}
+.tg small{font-family:var(--fm);color:var(--muted);font-size:12px}
+svg text{font-family:var(--fm);font-size:11px;fill:var(--muted)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font:13px/1.45 var(--fm);padding:8px 10px;border-radius:8px;opacity:0;transition:opacity .12s;white-space:nowrap;z-index:5}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px 24px}
+.controls label{font-weight:600;display:flex;justify-content:space-between}
+.controls output{font-family:var(--fm);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.presets button{font:600 13px var(--fb);border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:5px 10px;cursor:pointer}
+.heat{overflow-x:auto}
+table.hm{border-collapse:separate;border-spacing:3px;min-width:640px;width:100%}
+table.hm th{font:500 12px var(--fm);color:var(--muted);text-align:center;padding:2px}
+table.hm th.d{text-align:right;padding-right:6px}
+table.hm td{height:40px;border-radius:6px;text-align:center;font:600 12px var(--fm);cursor:pointer;transition:background .2s,outline .1s;outline:2px solid transparent}
+table.hm td.empty{background:transparent;cursor:default}
+table.hm td:hover:not(.empty){outline-color:var(--ink)}
+table.hm td.sel{outline:2px solid var(--accent)}
+table.hm td.over{background-image:repeating-linear-gradient(45deg,transparent 0 5px,rgba(0,0,0,.12) 5px 7px)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--ink-2);margin-top:8px}
+.legend span{display:flex;align-items:center;gap:6px}.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.detail div{font-size:14px;color:var(--ink-2)}.detail b{display:block;font:700 18px var(--fm);color:var(--ink)}
+.plan{display:grid;grid-template-columns:70px 1fr auto;gap:6px 14px;align-items:center;font-size:16px}
+.plan .day{font:700 14px var(--fm)}
+.bar{position:relative;height:22px;background:var(--grid);border-radius:5px}
+.bar span{position:absolute;top:0;bottom:0;border-radius:4px}
+.bar .on{background:var(--good)}.bar .cut{background:var(--bad);opacity:.55}
+.plan .txt{font-family:var(--fm);font-size:13px;color:var(--ink-2);text-align:right;white-space:nowrap}
+.axis{display:grid;grid-template-columns:70px 1fr auto;gap:14px;font:11px var(--fm);color:var(--muted)}
+.axis .ticks{position:relative;height:16px}.axis .ticks span{position:absolute;transform:translateX(-50%)}.axis .ticks span:first-child{transform:none}
 ul{padding-left:20px}li{margin:4px 0}
-.calc label{display:block;font-weight:600;margin-top:10px}.calc input{width:100%}
-.calc output{font-family:var(--fm);color:var(--accent)}
-.res{font-size:20px;margin-top:14px}.res b{font-family:var(--fd);color:var(--good)}
-footer{color:var(--muted);font-size:14px;padding:40px 0;border-top:1px solid var(--line);margin-top:40px}
 a{color:var(--accent)}
+.hint{font-size:14px;color:var(--muted)}
+footer{color:var(--muted);font-size:14px;padding:36px 0;border-top:1px solid var(--line);margin-top:40px}
+button.reset{font:600 13px var(--fb);background:none;border:none;color:var(--accent);cursor:pointer;padding:0;text-decoration:underline}
 </style>
 </head>
 <body>
 <header><div class="wrap">
 <a href="../">← All projects</a>
-<div class="kicker">Forecasting · Retail optimization</div>
+<div class="kicker">Interactive · Forecasting · Retail optimization</div>
 <h1>Which opening hours actually pay?</h1>
-<p>I forecast daily and hourly revenue from 232,679 real transactions of a French bakery (Jan 2021 – Sep 2022), then used the forecasts to decide which open hours make money and which ones cost money.</p>
+<p>Daily and hourly revenue forecasts on 232,679 real transactions of a French bakery (Jan 2021 – Sep 2022), turned into a decision about which hours the store should be open. Change the assumptions below and every number on the page updates.</p>
 </div></header>
 
 <main class="wrap">
 <div class="nums">
 <div class="num"><b>−18%</b><span>daily forecast error vs. the baseline model (WAPE 21.7% → 17.7%)</span></div>
 <div class="num"><b>−20%</b><span>hourly forecast error (WAPE 37.1% → 29.6%)</span></div>
-<div class="num"><b>20 of 81</b><span>open hours a week lose money at a 60% margin and €25 per open hour</span></div>
-<div class="num"><b>≈ €19,500</b><span>extra profit a year by cutting them (measured on actual holdout sales)</span></div>
+<div class="num"><b id="kClose">–</b><span id="kCloseL">open hours a week lose money</span></div>
+<div class="num"><b id="kGain">–</b><span>extra profit a year from cutting them (on actual sales)</span></div>
 </div>
 
-<h2>1. Refining an existing forecast</h2>
-<p>The starting point is the simple rule many stores use: <i>expect the same as this weekday last week</i>. I tested it against Holt-Winters and a gradient-boosting model with calendar features (weekday, month, French public holidays), weekly lags and rolling averages. All three were scored on 12 unseen weeks: the summer peak and the drop afterwards.</p>
+<h2>1. Forecast vs. reality</h2>
+<p class="sub">12 weeks the models never saw. Switch the models on and off, and hover over the chart to compare any day.</p>
+<div class="card" id="fcCard">
+<div class="toggles" id="toggles"></div>
+<svg id="fc" viewBox="0 0 960 330" width="100%" role="img" aria-label="Daily revenue forecast chart"></svg>
+<div class="tip" id="tip"></div>
+</div>
+<p class="hint">WAPE is the share of revenue the forecast got wrong (lower is better). Holt-Winters missed the summer peak because there was no summer in its training window. The gradient-boosting model uses calendar features (weekday, month, French public holidays) and weekly lags, so it saw it coming.</p>
+
+<h2>2. Your assumptions</h2>
+<p class="sub">An hour is worth keeping open when forecast revenue × gross margin is more than what it costs to be open.</p>
 <div class="card">
-<table>
-<tr><th>Model</th><th class="n">Daily WAPE</th><th class="n">Hourly WAPE</th></tr>
-<tr><td>Seasonal naive (same day last week)</td><td class="n">21.7%</td><td class="n">37.1%</td></tr>
-<tr><td>Holt-Winters</td><td class="n">38.6%</td><td class="n">–</td></tr>
-<tr class="best"><td>Gradient boosting</td><td class="n">17.7%</td><td class="n">29.6%</td></tr>
-</table>
+<div class="controls">
+<div><label>Cost per open hour <output id="co"></output></label><input id="cost" type="range" min="10" max="60" step="1" value="25"><div class="hint">staff + energy + overhead</div></div>
+<div><label>Gross margin <output id="mo"></output></label><input id="margin" type="range" min="40" max="75" step="1" value="60"><div class="hint">share of revenue left after ingredients</div></div>
 </div>
-<div class="card"><img class="chart" src="images/daily_forecast.png" alt="Daily revenue: actual vs baseline vs gradient boosting over the 12-week holdout" loading="lazy"></div>
-<p>Holt-Winters failed because its training window had no summer peak, so it could not see the level shift coming. The feature-based model could, and it follows the actual line much more closely than the baseline.</p>
+<div class="presets"><button data-c="15" data-m="65">Lean store</button><button data-c="25" data-m="60">Base case</button><button data-c="40" data-m="55">Expensive staff</button></div>
+</div>
 
-<h2>2. A new model, hour by hour</h2>
-<p>Opening hours are decided by the hour, so I built a second model from the ground up. It forecasts revenue for each weekday × hour, using the hour, same-hour lags, each hour's historical share of the day, and the daily forecast.</p>
+<h2>3. Profit per opening hour</h2>
+<p class="sub">Forecast profit contribution per hour in € (average week). <b>Click any hour</b> to see the details, and click it again to override the model's decision.</p>
+<div class="card">
+<div class="heat"><table class="hm" id="hm"></table></div>
+<div class="legend"><span><i style="background:var(--good-bg)"></i>keep open</span><span><i style="background:var(--bad-bg)"></i>close (loses money)</span><span><i style="background:var(--grid);background-image:repeating-linear-gradient(45deg,transparent 0 3px,rgba(0,0,0,.2) 3px 5px)"></i>your override</span><button class="reset" id="reset">reset overrides</button></div>
+<div class="detail" id="detail"><div>Click an hour in the grid.</div></div>
+</div>
 
-<h2>3. The hours-of-operation decision</h2>
-<p>Profit contribution of an hour = forecast revenue × gross margin − cost of being open (staff, energy, overhead). Green hours pay for themselves and red ones don't.</p>
-<div class="card"><img class="chart" src="images/hours_heatmap.png" alt="Heatmap of forecast profit contribution per weekday and hour" loading="lazy"></div>
-<ul>
-<li><b>8:00–12:00 is clearly profitable</b> every day; Sunday mornings are the best hours of the week.</li>
-<li><b>13:00, just before the lunch break, loses money</b> on every day. Starting the break an hour earlier is the easiest win.</li>
-<li><b>The last hour (19:00) and the 7:00 opening on Tue–Thu</b> don't cover their cost.</li>
-</ul>
+<h2>4. The recommended opening hours</h2>
+<p class="sub">What the store's week looks like if it follows the grid above. Green = open, red = hours to cut.</p>
+<div class="card">
+<div class="axis"><div></div><div class="ticks"><span style="left:0.00%">7:00</span><span style="left:23.08%">10:00</span><span style="left:46.15%">13:00</span><span style="left:69.23%">16:00</span><span style="left:92.31%">19:00</span></div><div></div></div>
+<div class="plan" id="plan"></div>
+</div>
 
-<h2>4. Sensitivity analysis</h2>
-<p>The margin and the hourly cost are assumptions, so here is how the answer moves when they change.</p>
-<div class="card"><img class="chart" src="images/sensitivity.png" alt="Hours to close per week versus hourly operating cost for three margins" loading="lazy"></div>
-<div class="card calc">
-<strong>Try your own assumptions</strong>
-<label>Cost per open hour: <output id="co">€25</output></label>
-<input id="cost" type="range" min="20" max="60" step="5" value="25">
-<label>Gross margin: <output id="mo">60%</output></label>
-<input id="margin" type="range" min="0.5" max="0.7" step="0.1" value="0.6">
-<div class="res" id="res"></div>
+<h2>5. How sure is the answer?</h2>
+<p class="sub">Sensitivity analysis: hours to cut per week as the hourly cost changes, at your margin. The dot is your current setting.</p>
+<div class="card" id="snCard">
+<svg id="sn" viewBox="0 0 960 260" width="100%" role="img" aria-label="Sensitivity chart"></svg>
+<div class="tip" id="tip2"></div>
 </div>
 
 <h2>Method and limits</h2>
 <ul>
-<li>Cleaning: parsed prices, removed returns and corrections, and kept closed days and the midday break as zeros.</li>
-<li>Validation: a strict time-based holdout (the last 12 weeks), with no future data in any feature.</li>
-<li>Closing an hour may shift some demand to the next hour rather than lose it, so the profit gain is an upper bound.</li>
-<li>One store only. A chain would train one model across stores, with store-level features.</li>
+<li><b>Cleaning:</b> parsed prices, removed returns and corrections, and kept closed days and the midday break as zeros.</li>
+<li><b>Daily model:</b> I refined a seasonal-naive baseline into gradient boosting and benchmarked both against Holt-Winters.</li>
+<li><b>Hourly model:</b> a new gradient-boosting model built from the ground up, using the hour, same-hour lags, each hour's historical share of the day, and the daily forecast.</li>
+<li><b>Validation:</b> a strict time-based holdout (the last 12 weeks), with no future data in any feature.</li>
+<li><b>Limits:</b> closing an hour may shift some demand to the next hour rather than lose it, so the gain is an upper bound. The data covers one store; a chain would train one model across stores.</li>
 </ul>
-<p>Code, results and data instructions are on <a href="https://github.com/stambi292/stambi292.github.io/tree/main/retail-hours-forecasting">GitHub</a>. Tools: Python, pandas, scikit-learn, statsmodels, matplotlib.</p>
+<p>Code, results and data instructions are on <a href="https://github.com/stambi292/stambi292.github.io/tree/main/retail-hours-forecasting">GitHub</a>. Tools: Python, pandas, scikit-learn, statsmodels, matplotlib, JavaScript.</p>
 </main>
 <footer><div class="wrap">Stephen tAMBI · Data: the public "French Bakery Daily Sales" dataset (Kaggle)</div></footer>
+
 <script>
-const S=[[20,.5,19,304],[20,.6,17,298],[20,.7,17,292],[25,.5,27,386],[25,.6,20,375],[25,.7,18,372],[30,.5,37,502],[30,.6,27,464],[30,.7,21,454],[35,.5,41,691],[35,.6,37,565],[35,.7,27,541],[40,.5,42,887],[40,.6,41,748],[40,.7,34,646],[45,.5,null,null],[50,.5,42,1307],[50,.6,42,1149],[50,.7,41,1009],[60,.5,42,1727],[60,.6,42,1569],[60,.7,42,1410]];
-const c=document.getElementById('cost'),m=document.getElementById('margin');
-function upd(){let cv=+c.value,mv=Math.round(+m.value*10)/10;
-document.getElementById('co').textContent='€'+cv;document.getElementById('mo').textContent=Math.round(mv*100)+'%';
-let r=S.filter(x=>x[2]!==null&&Math.abs(x[1]-mv)<.01).reduce((a,b)=>Math.abs(b[0]-cv)<Math.abs(a[0]-cv)?b:a);
-document.getElementById('res').innerHTML=`At €${r[0]}/hour and ${Math.round(mv*100)}% margin: close <b>${r[2]} hours</b> a week → about <b>€${(r[3]*52).toLocaleString('en')}</b> a year.`}
-c.oninput=m.oninput=upd;upd();
+const DATA = {"daily": [{"d": "2022-07-09", "a": 1360.2, "n": 963.0, "h": 1187.9, "g": 1177.8}, {"d": "2022-07-10", "a": 1956.2, "n": 1781.7, "h": 1538.2, "g": 1441.2}, {"d": "2022-07-11", "a": 1312.3, "n": 905.0, "h": 954.3, "g": 1133.5}, {"d": "2022-07-12", "a": 1187.8, "n": 908.1, "h": 854.3, "g": 1141.2}, {"d": "2022-07-13", "a": 1385.3, "n": 753.2, "h": 839.7, "g": 962.1}, {"d": "2022-07-14", "a": 2107.1, "n": 977.0, "h": 893.3, "g": 1119.0}, {"d": "2022-07-15", "a": 1911.5, "n": 954.8, "h": 976.4, "g": 1208.7}, {"d": "2022-07-16", "a": 2334.0, "n": 1360.2, "h": 1187.9, "g": 1383.1}, {"d": "2022-07-17", "a": 2702.2, "n": 1956.2, "h": 1538.2, "g": 1896.0}, {"d": "2022-07-18", "a": 1585.0, "n": 1312.3, "h": 954.3, "g": 1448.7}, {"d": "2022-07-19", "a": 1316.8, "n": 1187.8, "h": 854.3, "g": 1283.9}, {"d": "2022-07-20", "a": 1328.9, "n": 1385.3, "h": 839.7, "g": 1034.0}, {"d": "2022-07-21", "a": 1335.0, "n": 2107.1, "h": 893.3, "g": 1520.8}, {"d": "2022-07-22", "a": 1378.5, "n": 1911.5, "h": 976.4, "g": 1599.0}, {"d": "2022-07-23", "a": 1984.6, "n": 2334.0, "h": 1187.9, "g": 1567.6}, {"d": "2022-07-24", "a": 2205.4, "n": 2702.2, "h": 1538.2, "g": 1748.5}, {"d": "2022-07-25", "a": 1604.6, "n": 1585.0, "h": 954.3, "g": 1238.4}, {"d": "2022-07-26", "a": 1408.0, "n": 1316.8, "h": 854.3, "g": 1367.2}, {"d": "2022-07-27", "a": 1333.0, "n": 1328.9, "h": 839.7, "g": 1306.6}, {"d": "2022-07-28", "a": 1517.8, "n": 1335.0, "h": 893.3, "g": 1260.4}, {"d": "2022-07-29", "a": 1334.2, "n": 1378.5, "h": 976.4, "g": 1260.0}, {"d": "2022-07-30", "a": 1854.8, "n": 1984.6, "h": 1187.9, "g": 1776.8}, {"d": "2022-07-31", "a": 2489.6, "n": 2205.4, "h": 1538.2, "g": 1991.6}, {"d": "2022-08-01", "a": 1828.5, "n": 1604.6, "h": 954.3, "g": 1325.7}, {"d": "2022-08-02", "a": 1694.4, "n": 1408.0, "h": 854.3, "g": 1371.1}, {"d": "2022-08-03", "a": 1488.5, "n": 1333.0, "h": 839.7, "g": 1407.6}, {"d": "2022-08-04", "a": 1685.9, "n": 1517.8, "h": 893.3, "g": 1384.7}, {"d": "2022-08-05", "a": 1732.8, "n": 1334.2, "h": 976.4, "g": 1361.8}, {"d": "2022-08-06", "a": 1978.7, "n": 1854.8, "h": 1187.9, "g": 1891.7}, {"d": "2022-08-07", "a": 2496.4, "n": 2489.6, "h": 1538.2, "g": 2114.5}, {"d": "2022-08-08", "a": 2198.2, "n": 1828.5, "h": 954.3, "g": 1565.4}, {"d": "2022-08-09", "a": 1695.2, "n": 1694.4, "h": 854.3, "g": 1370.9}, {"d": "2022-08-10", "a": 1805.0, "n": 1488.5, "h": 839.7, "g": 1489.4}, {"d": "2022-08-11", "a": 1946.0, "n": 1685.9, "h": 893.3, "g": 1618.0}, {"d": "2022-08-12", "a": 1960.9, "n": 1732.8, "h": 976.4, "g": 1645.6}, {"d": "2022-08-13", "a": 2144.2, "n": 1978.7, "h": 1187.9, "g": 1920.8}, {"d": "2022-08-14", "a": 3184.1, "n": 2496.4, "h": 1538.2, "g": 2043.9}, {"d": "2022-08-15", "a": 2348.7, "n": 2198.2, "h": 954.3, "g": 1654.6}, {"d": "2022-08-16", "a": 1733.2, "n": 1695.2, "h": 854.3, "g": 1357.5}, {"d": "2022-08-17", "a": 1605.4, "n": 1805.0, "h": 839.7, "g": 1489.6}, {"d": "2022-08-18", "a": 1830.0, "n": 1946.0, "h": 893.3, "g": 1578.0}, {"d": "2022-08-19", "a": 1449.4, "n": 1960.9, "h": 976.4, "g": 1618.6}, {"d": "2022-08-20", "a": 2153.6, "n": 2144.2, "h": 1187.9, "g": 1829.6}, {"d": "2022-08-21", "a": 2571.0, "n": 3184.1, "h": 1538.2, "g": 1979.0}, {"d": "2022-08-22", "a": 1659.8, "n": 2348.7, "h": 954.3, "g": 1596.6}, {"d": "2022-08-23", "a": 1379.8, "n": 1733.2, "h": 854.3, "g": 1252.1}, {"d": "2022-08-24", "a": 1351.0, "n": 1605.4, "h": 839.7, "g": 1253.1}, {"d": "2022-08-25", "a": 1195.8, "n": 1830.0, "h": 893.3, "g": 1491.1}, {"d": "2022-08-26", "a": 1023.1, "n": 1449.4, "h": 976.4, "g": 1191.9}, {"d": "2022-08-27", "a": 1262.2, "n": 2153.6, "h": 1187.9, "g": 1582.7}, {"d": "2022-08-28", "a": 1946.0, "n": 2571.0, "h": 1538.2, "g": 1735.3}, {"d": "2022-08-29", "a": 976.0, "n": 1659.8, "h": 954.3, "g": 1017.9}, {"d": "2022-08-30", "a": 1042.5, "n": 1379.8, "h": 854.3, "g": 897.9}, {"d": "2022-08-31", "a": 678.1, "n": 1351.0, "h": 839.7, "g": 843.9}, {"d": "2022-09-01", "a": 0.0, "n": 1195.8, "h": 893.3, "g": 0.0}, {"d": "2022-09-02", "a": 703.2, "n": 1023.1, "h": 976.4, "g": 735.4}, {"d": "2022-09-03", "a": 935.1, "n": 1262.2, "h": 1187.9, "g": 1112.0}, {"d": "2022-09-04", "a": 1162.2, "n": 1946.0, "h": 1538.2, "g": 1682.8}, {"d": "2022-09-05", "a": 867.0, "n": 976.0, "h": 954.3, "g": 799.0}, {"d": "2022-09-06", "a": 618.5, "n": 1042.5, "h": 854.3, "g": 871.4}, {"d": "2022-09-07", "a": 599.0, "n": 678.1, "h": 839.7, "g": 670.9}, {"d": "2022-09-08", "a": 611.5, "n": 0.0, "h": 893.3, "g": 612.4}, {"d": "2022-09-09", "a": 740.6, "n": 703.2, "h": 976.4, "g": 783.2}, {"d": "2022-09-10", "a": 891.0, "n": 935.1, "h": 1187.9, "g": 808.8}, {"d": "2022-09-11", "a": 1413.3, "n": 1162.2, "h": 1538.2, "g": 1335.2}, {"d": "2022-09-12", "a": 696.2, "n": 867.0, "h": 954.3, "g": 829.8}, {"d": "2022-09-13", "a": 522.0, "n": 618.5, "h": 854.3, "g": 747.4}, {"d": "2022-09-14", "a": 588.8, "n": 599.0, "h": 839.7, "g": 702.3}, {"d": "2022-09-15", "a": 625.0, "n": 611.5, "h": 893.3, "g": 616.2}, {"d": "2022-09-16", "a": 696.4, "n": 740.6, "h": 976.4, "g": 717.3}, {"d": "2022-09-17", "a": 1024.6, "n": 891.0, "h": 1187.9, "g": 864.4}, {"d": "2022-09-18", "a": 1199.7, "n": 1413.3, "h": 1538.2, "g": 1251.5}, {"d": "2022-09-19", "a": 0.0, "n": 696.2, "h": 954.3, "g": 0.0}, {"d": "2022-09-20", "a": 621.8, "n": 522.0, "h": 854.3, "g": 632.2}, {"d": "2022-09-21", "a": 549.0, "n": 588.8, "h": 839.7, "g": 527.7}, {"d": "2022-09-22", "a": 593.9, "n": 625.0, "h": 893.3, "g": 506.6}, {"d": "2022-09-23", "a": 655.0, "n": 696.4, "h": 976.4, "g": 725.4}, {"d": "2022-09-24", "a": 846.5, "n": 1024.6, "h": 1187.9, "g": 879.0}, {"d": "2022-09-25", "a": 1152.8, "n": 1199.7, "h": 1538.2, "g": 1230.6}, {"d": "2022-09-26", "a": 695.5, "n": 0.0, "h": 954.3, "g": 670.8}, {"d": "2022-09-27", "a": 769.0, "n": 621.8, "h": 854.3, "g": 434.1}, {"d": "2022-09-28", "a": 610.7, "n": 549.0, "h": 839.7, "g": 536.9}, {"d": "2022-09-29", "a": 698.3, "n": 593.9, "h": 893.3, "g": 580.5}, {"d": "2022-09-30", "a": 796.0, "n": 655.0, "h": 976.4, "g": 778.6}], "hours": [{"dow": 0, "hour": 7, "forecast": 51.49, "actual": 71.35}, {"dow": 0, "hour": 8, "forecast": 153.81, "actual": 214.55}, {"dow": 0, "hour": 9, "forecast": 170.83, "actual": 212.9}, {"dow": 0, "hour": 10, "forecast": 202.04, "actual": 272.89}, {"dow": 0, "hour": 11, "forecast": 238.02, "actual": 251.36}, {"dow": 0, "hour": 12, "forecast": 218.09, "actual": 228.83}, {"dow": 0, "hour": 13, "forecast": 20.04, "actual": 4.78}, {"dow": 0, "hour": 15, "forecast": 0.75, "actual": 0.24}, {"dow": 0, "hour": 16, "forecast": 43.35, "actual": 43.03}, {"dow": 0, "hour": 17, "forecast": 53.06, "actual": 67.16}, {"dow": 0, "hour": 18, "forecast": 55.29, "actual": 64.3}, {"dow": 0, "hour": 19, "forecast": 5.25, "actual": 2.41}, {"dow": 1, "hour": 7, "forecast": 33.25, "actual": 41.94}, {"dow": 1, "hour": 8, "forecast": 132.59, "actual": 156.47}, {"dow": 1, "hour": 9, "forecast": 130.52, "actual": 144.9}, {"dow": 1, "hour": 10, "forecast": 160.79, "actual": 188.56}, {"dow": 1, "hour": 11, "forecast": 187.05, "actual": 233.85}, {"dow": 1, "hour": 12, "forecast": 198.98, "actual": 195.2}, {"dow": 1, "hour": 13, "forecast": 18.8, "actual": 6.3}, {"dow": 1, "hour": 16, "forecast": 53.45, "actual": 63.0}, {"dow": 1, "hour": 17, "forecast": 58.56, "actual": 65.62}, {"dow": 1, "hour": 18, "forecast": 54.95, "actual": 65.12}, {"dow": 1, "hour": 19, "forecast": 8.94, "actual": 4.8}, {"dow": 2, "hour": 7, "forecast": 37.91, "actual": 39.87}, {"dow": 2, "hour": 8, "forecast": 122.93, "actual": 140.5}, {"dow": 2, "hour": 9, "forecast": 144.84, "actual": 156.39}, {"dow": 2, "hour": 10, "forecast": 152.12, "actual": 189.1}, {"dow": 2, "hour": 11, "forecast": 186.66, "actual": 233.18}, {"dow": 2, "hour": 12, "forecast": 190.56, "actual": 177.69}, {"dow": 2, "hour": 13, "forecast": 19.43, "actual": 9.31}, {"dow": 2, "hour": 15, "forecast": 1.14, "actual": 0.91}, {"dow": 2, "hour": 16, "forecast": 45.67, "actual": 41.68}, {"dow": 2, "hour": 17, "forecast": 51.16, "actual": 62.96}, {"dow": 2, "hour": 18, "forecast": 53.32, "actual": 57.55}, {"dow": 2, "hour": 19, "forecast": 5.99, "actual": 1.1}, {"dow": 3, "hour": 7, "forecast": 40.36, "actual": 57.74}, {"dow": 3, "hour": 8, "forecast": 112.48, "actual": 195.61}, {"dow": 3, "hour": 9, "forecast": 150.82, "actual": 193.64}, {"dow": 3, "hour": 10, "forecast": 166.54, "actual": 227.88}, {"dow": 3, "hour": 11, "forecast": 212.93, "actual": 241.98}, {"dow": 3, "hour": 12, "forecast": 198.11, "actual": 195.44}, {"dow": 3, "hour": 13, "forecast": 17.02, "actual": 3.12}, {"dow": 3, "hour": 15, "forecast": 1.03, "actual": 0.47}, {"dow": 3, "hour": 16, "forecast": 44.5, "actual": 49.14}, {"dow": 3, "hour": 17, "forecast": 54.76, "actual": 60.05}, {"dow": 3, "hour": 18, "forecast": 45.09, "actual": 59.72}, {"dow": 3, "hour": 19, "forecast": 5.2, "actual": 1.2}, {"dow": 4, "hour": 7, "forecast": 57.24, "actual": 70.61}, {"dow": 4, "hour": 8, "forecast": 133.28, "actual": 182.73}, {"dow": 4, "hour": 9, "forecast": 134.21, "actual": 188.54}, {"dow": 4, "hour": 10, "forecast": 165.48, "actual": 171.25}, {"dow": 4, "hour": 11, "forecast": 212.8, "actual": 212.78}, {"dow": 4, "hour": 12, "forecast": 202.11, "actual": 202.0}, {"dow": 4, "hour": 13, "forecast": 14.05, "actual": 3.53}, {"dow": 4, "hour": 15, "forecast": 1.43, "actual": 2.35}, {"dow": 4, "hour": 16, "forecast": 49.63, "actual": 58.88}, {"dow": 4, "hour": 17, "forecast": 63.04, "actual": 55.09}, {"dow": 4, "hour": 18, "forecast": 54.12, "actual": 48.98}, {"dow": 4, "hour": 19, "forecast": 6.34, "actual": 1.7}, {"dow": 5, "hour": 7, "forecast": 61.01, "actual": 68.28}, {"dow": 5, "hour": 8, "forecast": 172.63, "actual": 241.48}, {"dow": 5, "hour": 9, "forecast": 211.51, "actual": 269.86}, {"dow": 5, "hour": 10, "forecast": 236.46, "actual": 277.7}, {"dow": 5, "hour": 11, "forecast": 255.43, "actual": 274.29}, {"dow": 5, "hour": 12, "forecast": 212.12, "actual": 205.56}, {"dow": 5, "hour": 13, "forecast": 19.19, "actual": 6.72}, {"dow": 5, "hour": 16, "forecast": 57.9, "actual": 63.92}, {"dow": 5, "hour": 17, "forecast": 65.07, "actual": 79.75}, {"dow": 5, "hour": 18, "forecast": 64.75, "actual": 62.39}, {"dow": 5, "hour": 19, "forecast": 15.67, "actual": 14.17}, {"dow": 6, "hour": 7, "forecast": 79.89, "actual": 97.87}, {"dow": 6, "hour": 8, "forecast": 279.56, "actual": 367.78}, {"dow": 6, "hour": 9, "forecast": 327.37, "actual": 443.95}, {"dow": 6, "hour": 10, "forecast": 366.2, "actual": 435.37}, {"dow": 6, "hour": 11, "forecast": 364.75, "actual": 439.93}, {"dow": 6, "hour": 12, "forecast": 248.59, "actual": 248.92}, {"dow": 6, "hour": 13, "forecast": 9.3, "actual": 6.11}], "wape": {"daily": {"Seasonal naive (last week)": 0.21692763675060794, "Holt-Winters": 0.3859804858147727, "Gradient boosting (calendar + lags)": 0.17651476300615032}, "hourly": {"Seasonal naive (same hour last week)": 0.37073446488037054, "Gradient boosting hourly model": 0.2957739137724926}}};
+const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], HOURS=[7,8,9,10,11,12,13,15,16,17,18,19];
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const eur=v=>"€"+Math.round(v).toLocaleString("en");
+const cell={};DATA.hours.forEach(h=>cell[h.dow+"_"+h.hour]=h);
+const over={}; let sel=null;
+const st={cost:25,margin:.60};
+
+/* ---------- 1. forecast chart ---------- */
+const W=DATA.wape.daily;
+const series=[
+ {k:"a",name:"Actual",color:()=>css("--ink"),on:true,w:2.2},
+ {k:"n",name:"Baseline (last week)",color:()=>css("--neutral"),on:true,w:1.6,dash:"5 4",wape:W["Seasonal naive (last week)"]},
+ {k:"h",name:"Holt-Winters",color:()=>css("--hw"),on:false,w:1.6,wape:W["Holt-Winters"]},
+ {k:"g",name:"Gradient boosting",color:()=>css("--accent"),on:true,w:2.2,wape:W["Gradient boosting (calendar + lags)"]}];
+const tg=document.getElementById("toggles");
+series.forEach(s=>{const b=document.createElement("button");b.className="tg";b.setAttribute("aria-pressed",s.on);
+ b.innerHTML=`<i style="background:${s.color()}"></i>${s.name}${s.wape?` <small>WAPE ${(s.wape*100).toFixed(1)}%</small>`:""}`;
+ b.onclick=()=>{s.on=!s.on;b.setAttribute("aria-pressed",s.on);drawFc()};tg.appendChild(b)});
+const fc=document.getElementById("fc"),tip=document.getElementById("tip");
+const P={l:52,r:12,t:12,b:30},FW=960,FH=330;
+const D=DATA.daily,maxY=Math.ceil(Math.max(...D.map(d=>Math.max(d.a,d.n,d.h,d.g)))/500)*500;
+const fx=i=>P.l+i*(FW-P.l-P.r)/(D.length-1),fy=v=>FH-P.b-v/maxY*(FH-P.t-P.b);
+function drawFc(){let g="";
+ for(let v=0;v<=maxY;v+=500)g+=`<line x1="${P.l}" x2="${FW-P.r}" y1="${fy(v)}" y2="${fy(v)}" stroke="${css("--grid")}"/><text x="${P.l-6}" y="${fy(v)+4}" text-anchor="end">${v?(v/1000)+"k":"0"}</text>`;
+ D.forEach((d,i)=>{if(d.d.endsWith("-01")||d.d.endsWith("-15"))g+=`<text x="${fx(i)}" y="${FH-8}" text-anchor="middle">${new Date(d.d).toLocaleDateString("en",{month:"short",day:"numeric"})}</text>`});
+ series.filter(s=>s.on).forEach(s=>{g+=`<path d="${D.map((d,i)=>(i?"L":"M")+fx(i).toFixed(1)+","+fy(d[s.k]).toFixed(1)).join("")}" fill="none" stroke="${s.color()}" stroke-width="${s.w}" ${s.dash?`stroke-dasharray="${s.dash}"`:""} stroke-linejoin="round"/>`});
+ g+=`<line id="cross" y1="${P.t}" y2="${FH-P.b}" stroke="${css("--muted")}" stroke-dasharray="3 3" opacity="0"/><rect x="${P.l}" y="${P.t}" width="${FW-P.l-P.r}" height="${FH-P.t-P.b}" fill="transparent" id="hit"/>`;
+ fc.innerHTML=g;
+ const hit=document.getElementById("hit"),cross=document.getElementById("cross");
+ const move=e=>{const r=fc.getBoundingClientRect(),x=(e.clientX-r.left)*FW/r.width;
+  const i=Math.max(0,Math.min(D.length-1,Math.round((x-P.l)/(FW-P.l-P.r)*(D.length-1)))),d=D[i];
+  cross.setAttribute("x1",fx(i));cross.setAttribute("x2",fx(i));cross.setAttribute("opacity",1);
+  const dt=new Date(d.d).toLocaleDateString("en",{weekday:"short",month:"short",day:"numeric"});
+  tip.innerHTML=`<b>${dt}</b><br>`+series.filter(s=>s.on).map(s=>`${s.name}: ${eur(d[s.k])}`+(s.k!=="a"&&d.a>0?` (${d[s.k]>=d.a?"+":""}${Math.round((d[s.k]-d.a)/d.a*100)}%)`:"")).join("<br>")+(d.a===0?"<br><i>store closed</i>":"");
+  const cr=document.getElementById("fcCard").getBoundingClientRect();let left=e.clientX-cr.left+14;if(left>cr.width-230)left=e.clientX-cr.left-240;
+  tip.style.left=left+"px";tip.style.top=(e.clientY-cr.top-20)+"px";tip.style.opacity=1};
+ hit.addEventListener("pointermove",move);hit.addEventListener("pointerleave",()=>{tip.style.opacity=0;cross.setAttribute("opacity",0)})}
+
+/* ---------- 2-4. decision ---------- */
+const contrib=h=>h.forecast*st.margin-st.cost;
+const isClosed=h=>{const k=h.dow+"_"+h.hour;return k in over?over[k]:contrib(h)<=0};
+function gainFor(cost,m,useOver){let n=0,g=0;DATA.hours.forEach(h=>{const k=h.dow+"_"+h.hour;
+ const closed=useOver&&k in over?over[k]:(h.forecast*m-cost<=0);if(closed){n++;g-=h.actual*m-cost}});return{n,g}}
+function render(){
+ document.getElementById("co").textContent=eur(st.cost);document.getElementById("mo").textContent=Math.round(st.margin*100)+"%";
+ const r=gainFor(st.cost,st.margin,true);
+ document.getElementById("kClose").textContent=`${r.n} of ${DATA.hours.length}`;
+ document.getElementById("kGain").textContent=(r.g<0?"−":"")+eur(Math.abs(r.g*52));
+ document.getElementById("kGain").style.color=r.g<0?css("--bad"):css("--accent");
+ // heatmap
+ let t="<tr><th></th>"+HOURS.map(h=>`<th>${h}:00</th>`).join("")+"</tr>";
+ DAYS.forEach((dn,d)=>{t+=`<tr><th class="d">${dn}</th>`;HOURS.forEach(hr=>{const h=cell[d+"_"+hr];
+  if(!h){t+=`<td class="empty"></td>`;return}
+  const v=contrib(h),c=isClosed(h),k=d+"_"+hr,a=Math.min(1,Math.abs(v)/120);
+  const bg=c?`color-mix(in srgb, var(--bad-bg) ${40+a*60}%, var(--bad) ${a*35}%)`:`color-mix(in srgb, var(--good-bg) ${40+a*60}%, var(--good) ${a*45}%)`;
+  t+=`<td data-k="${k}" class="${k in over?"over":""} ${sel===k?"sel":""}" style="background:${bg}" title="${dn} ${hr}:00">${v>0?"+":"−"}${Math.abs(Math.round(v))}</td>`});t+="</tr>"});
+ const hm=document.getElementById("hm");hm.innerHTML=t;
+ hm.querySelectorAll("td[data-k]").forEach(td=>td.onclick=()=>{const k=td.dataset.k;
+  if(sel===k){const model=contrib(cell[k])<=0;if(k in over)delete over[k];else over[k]=!model}
+  sel=k;render()});
+ // detail
+ const det=document.getElementById("detail");
+ if(sel){const h=cell[sel],v=contrib(h),c=isClosed(h);
+  det.innerHTML=`<div>Hour<b>${DAYS[h.dow]} ${h.hour}:00–${h.hour+1}:00</b></div><div>Forecast revenue<b>${eur(h.forecast)}</b></div><div>Actual revenue<b>${eur(h.actual)}</b></div><div>Contribution<b style="color:${v>0?css("--good"):css("--bad")}">${v>0?"+":"−"}${eur(Math.abs(v))}</b></div><div>Decision<b>${c?"Close":"Keep open"}${sel in over?" (you)":""}</b></div><div>Break-even revenue<b>${eur(st.cost/st.margin)}</b></div>`}
+ // plan
+ const span=(a,b)=>({l:(a-7)/13*100,w:(b-a)/13*100});
+ let p="";DAYS.forEach((dn,d)=>{const open=[],cut=[];HOURS.forEach(hr=>{const h=cell[d+"_"+hr];if(h)(isClosed(h)?cut:open).push(hr)});
+  const runs=arr=>{const r=[];arr.forEach(h=>{const l=r[r.length-1];if(l&&l[1]===h)l[1]=h+1;else r.push([h,h+1])});return r};
+  const ro=runs(open),rc=runs(cut);
+  p+=`<div class="day">${dn}</div><div class="bar">${ro.map(([a,b])=>{const s=span(a,b);return`<span class="on" style="left:${s.l}%;width:${s.w}%"></span>`}).join("")}${rc.map(([a,b])=>{const s=span(a,b);return`<span class="cut" style="left:${s.l}%;width:${s.w}%"></span>`}).join("")}</div><div class="txt">${ro.length?ro.map(([a,b])=>`${a}–${b}`).join(", "):"closed"}</div>`});
+ document.getElementById("plan").innerHTML=p;
+ drawSn()}
+
+/* ---------- 5. sensitivity ---------- */
+const sn=document.getElementById("sn"),tip2=document.getElementById("tip2");
+function drawSn(){const SW=960,SH=260,Q={l:52,r:14,t:14,b:34},N=DATA.hours.length;
+ const sx=c=>Q.l+(c-10)/50*(SW-Q.l-Q.r),sy=n=>SH-Q.b-n/N*(SH-Q.t-Q.b);
+ const pts=[];for(let c=10;c<=60;c++)pts.push([c,gainFor(c,st.margin,false).n]);
+ let g="";[0,20,40,60,N].forEach(n=>{if(n<=N)g+=`<line x1="${Q.l}" x2="${SW-Q.r}" y1="${sy(n)}" y2="${sy(n)}" stroke="${css("--grid")}"/><text x="${Q.l-6}" y="${sy(n)+4}" text-anchor="end">${n}</text>`});
+ for(let c=10;c<=60;c+=10)g+=`<text x="${sx(c)}" y="${SH-12}" text-anchor="${c===60?"end":c===10?"start":"middle"}">€${c}/h</text>`;
+ g+=`<path d="${pts.map((p,i)=>(i?"L":"M")+sx(p[0])+","+sy(p[1])).join("")}" fill="none" stroke="${css("--accent")}" stroke-width="2.4"/>`;
+ const cur=gainFor(st.cost,st.margin,false).n;
+ g+=`<circle cx="${sx(st.cost)}" cy="${sy(cur)}" r="7" fill="${css("--accent")}" stroke="${css("--panel")}" stroke-width="3"/>`;
+ g+=`<rect x="${Q.l}" y="${Q.t}" width="${SW-Q.l-Q.r}" height="${SH-Q.t-Q.b}" fill="transparent" id="hit2" style="cursor:pointer"/>`;
+ sn.innerHTML=g;const hit=document.getElementById("hit2");
+ const toC=e=>{const r=sn.getBoundingClientRect();return Math.max(10,Math.min(60,Math.round(((e.clientX-r.left)*SW/r.width-Q.l)/(SW-Q.l-Q.r)*50+10)))};
+ hit.onpointermove=e=>{const c=toC(e),r=gainFor(c,st.margin,false),cr=document.getElementById("snCard").getBoundingClientRect();
+  tip2.innerHTML=`At €${c}/h: cut <b>${r.n}</b> hours<br>≈ ${eur(r.g*52)} a year<br><i>click to use</i>`;
+  let left=e.clientX-cr.left+14;if(left>cr.width-200)left=e.clientX-cr.left-200;tip2.style.left=left+"px";tip2.style.top=(e.clientY-cr.top-30)+"px";tip2.style.opacity=1};
+ hit.onpointerleave=()=>tip2.style.opacity=0;
+ hit.onclick=e=>{st.cost=toC(e);document.getElementById("cost").value=st.cost;render()}}
+
+/* ---------- wiring ---------- */
+document.getElementById("cost").oninput=e=>{st.cost=+e.target.value;render()};
+document.getElementById("margin").oninput=e=>{st.margin=+e.target.value/100;render()};
+document.querySelectorAll(".presets button").forEach(b=>b.onclick=()=>{st.cost=+b.dataset.c;st.margin=+b.dataset.m/100;
+ document.getElementById("cost").value=st.cost;document.getElementById("margin").value=b.dataset.m;render()});
+document.getElementById("reset").onclick=()=>{for(const k in over)delete over[k];render()};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{drawFc();render()});
+drawFc();render();
 </script>
 </body>
 </html>

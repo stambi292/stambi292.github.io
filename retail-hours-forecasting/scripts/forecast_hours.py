@@ -185,3 +185,12 @@ ax.set_xlabel("Operating cost per open hour (EUR)"); ax.set_ylabel("Hours to clo
 ax.set_title("Sensitivity analysis"); ax.legend(); fig.tight_layout()
 fig.savefig(ROOT / "images" / "sensitivity.png", dpi=130)
 print("done")
+
+# ---------------------------------------------------------------- data for the interactive page
+page = {
+    "daily": [{"d": str(d.date()), "a": round(float(y[d]), 1), "n": round(float(f_naive[d]), 1),
+               "h": round(float(f_hw.get(d, np.nan)), 1), "g": round(float(f_gb[d]), 1)} for d in X.index[test]],
+    "hours": prof[["dow", "hour", "forecast", "actual"]].round(2).to_dict("records"),
+    "wape": {"daily": res, "hourly": hourly_res},
+}
+(ROOT / "results" / "page_data.json").write_text(json.dumps(page))
