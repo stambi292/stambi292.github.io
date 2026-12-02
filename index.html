@@ -322,20 +322,5 @@ footer { padding-block: 32px 56px; color: var(--muted); font-size: 15px; }
   <footer>Independent analyses based on public data and company filings. Not affiliated with the companies analysed.</footer>
 </main>
 
-<script>
-(() => {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const els = document.querySelectorAll('[data-count]');
-  const t0 = performance.now(), dur = 1400;
-  const fmt = (v, el) => Math.round(v).toLocaleString('en-US') + el.dataset.suffix;
-  els.forEach(el => el.textContent = fmt(0, el));
-  function tick(now) {
-    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-    els.forEach(el => el.textContent = fmt(+el.dataset.count * e, el));
-    if (k < 1) requestAnimationFrame(tick);
-  }
-  requestAnimationFrame(tick);
-})();
-</script>
 </body>
 </html>
