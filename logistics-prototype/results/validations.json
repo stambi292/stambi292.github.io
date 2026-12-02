@@ -1,0 +1,79 @@
+[
+  {
+    "check": "No duplicate order lines",
+    "failed": 0,
+    "total": 180519,
+    "pass": true,
+    "note": "Order Item Id is unique"
+  },
+  {
+    "check": "Shipping date not before order date",
+    "failed": 0,
+    "total": 180519,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "Shipping days match the two dates",
+    "failed": 0,
+    "total": 180519,
+    "pass": true,
+    "note": "real shipping days = shipping date - order date"
+  },
+  {
+    "check": "Late flag matches real vs. scheduled days",
+    "failed": 0,
+    "total": 172765,
+    "pass": true,
+    "note": "canceled shipments are excluded: they are never flagged late"
+  },
+  {
+    "check": "Delivery status matches late flag",
+    "failed": 0,
+    "total": 180519,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "Sales = price x quantity",
+    "failed": 0,
+    "total": 180519,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "Order total = sales - discount",
+    "failed": 0,
+    "total": 180519,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "One scheduled lead time per shipping mode",
+    "failed": 0,
+    "total": 4,
+    "pass": true,
+    "note": "master data"
+  },
+  {
+    "check": "No negative quantities or prices",
+    "failed": 0,
+    "total": 180519,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "Every market reports every month",
+    "failed": 109,
+    "total": 165,
+    "pass": false,
+    "note": "markets drop in and out of the data: compare markets only over the same months"
+  },
+  {
+    "check": "Promised lead time is achievable",
+    "failed": 27814,
+    "total": 27814,
+    "pass": false,
+    "note": "First Class promises 1 day but every shipment takes 2"
+  }
+]
