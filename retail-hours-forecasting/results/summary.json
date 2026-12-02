@@ -1,0 +1,122 @@
+{
+  "lines": 232679,
+  "days": 637,
+  "test_weeks": 12,
+  "daily_wape": {
+    "Seasonal naive (last week)": 0.21692763675060794,
+    "Holt-Winters": 0.3859804858147727,
+    "Gradient boosting (calendar + lags)": 0.17651476300615032
+  },
+  "hourly_wape": {
+    "Seasonal naive (same hour last week)": 0.37073446488037054,
+    "Gradient boosting hourly model": 0.2957739137724926
+  },
+  "hours_to_close_per_week": 20,
+  "weekly_gain_eur": 375.0,
+  "close_list": [
+    {
+      "day": "Mon",
+      "hour": 13,
+      "forecast": 20.0
+    },
+    {
+      "day": "Mon",
+      "hour": 15,
+      "forecast": 0.8
+    },
+    {
+      "day": "Mon",
+      "hour": 19,
+      "forecast": 5.3
+    },
+    {
+      "day": "Tue",
+      "hour": 7,
+      "forecast": 33.3
+    },
+    {
+      "day": "Tue",
+      "hour": 13,
+      "forecast": 18.8
+    },
+    {
+      "day": "Tue",
+      "hour": 19,
+      "forecast": 8.9
+    },
+    {
+      "day": "Wed",
+      "hour": 7,
+      "forecast": 37.9
+    },
+    {
+      "day": "Wed",
+      "hour": 13,
+      "forecast": 19.4
+    },
+    {
+      "day": "Wed",
+      "hour": 15,
+      "forecast": 1.1
+    },
+    {
+      "day": "Wed",
+      "hour": 19,
+      "forecast": 6.0
+    },
+    {
+      "day": "Thu",
+      "hour": 7,
+      "forecast": 40.4
+    },
+    {
+      "day": "Thu",
+      "hour": 13,
+      "forecast": 17.0
+    },
+    {
+      "day": "Thu",
+      "hour": 15,
+      "forecast": 1.0
+    },
+    {
+      "day": "Thu",
+      "hour": 19,
+      "forecast": 5.2
+    },
+    {
+      "day": "Fri",
+      "hour": 13,
+      "forecast": 14.0
+    },
+    {
+      "day": "Fri",
+      "hour": 15,
+      "forecast": 1.4
+    },
+    {
+      "day": "Fri",
+      "hour": 19,
+      "forecast": 6.3
+    },
+    {
+      "day": "Sat",
+      "hour": 13,
+      "forecast": 19.2
+    },
+    {
+      "day": "Sat",
+      "hour": 19,
+      "forecast": 15.7
+    },
+    {
+      "day": "Sun",
+      "hour": 13,
+      "forecast": 9.3
+    }
+  ],
+  "assumptions": {
+    "gross_margin": 0.6,
+    "hourly_cost_eur": 25.0
+  }
+}

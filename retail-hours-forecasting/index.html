@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Retail Hours-of-Operation Forecasting</title>
+<meta name="description" content="Forecasting hourly store revenue from 232,679 real transactions to decide which opening hours are profitable.">
+<meta name="author" content="Stephen tAMBI">
+<meta property="og:title" content="Which opening hours actually pay?">
+<meta property="og:description" content="Daily and hourly revenue forecasts on 232,679 retail transactions, turned into an hours-of-operation decision.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://stambi292.github.io/retail-hours-forecasting/">
+<meta property="og:image" content="https://stambi292.github.io/retail-hours-forecasting/images/preview.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{--bg:#f6f4ef;--panel:#fff;--ink:#1b1b1b;--ink-2:#4a4a4a;--muted:#7d7d7d;--line:#e4e0d8;--accent:#d6336c;--accent-soft:#fbe7ee;--good:#1e7d55;
+--fd:"Schibsted Grotesk","Segoe UI",system-ui,sans-serif;--fb:"Source Sans 3","Segoe UI",system-ui,sans-serif;--fm:"JetBrains Mono",ui-monospace,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#141414;--panel:#1d1d1d;--ink:#f0f0f0;--ink-2:#c2c2c2;--muted:#8c8c8c;--line:#2f2f2f;--accent:#ff5c8f;--accent-soft:#3a1a25;--good:#4ad296}
+img.chart{background:#fff;border-radius:8px}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--fb)}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+header{background:var(--accent);color:#fff;padding:22px 0 40px}
+header a{color:#fff;opacity:.85;text-decoration:none;font-family:var(--fm);font-size:13px}
+.kicker{font-family:var(--fm);font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin:26px 0 6px;opacity:.9}
+h1{font-family:var(--fd);font-weight:800;font-size:clamp(32px,6vw,54px);line-height:1.05;margin:0 0 12px}
+header p{max-width:680px;margin:0;font-size:19px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:-22px 0 34px}
+.num{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.num b{display:block;font-family:var(--fd);font-size:32px;color:var(--accent);line-height:1.1}
+.num span{color:var(--ink-2);font-size:15px}
+h2{font-family:var(--fd);font-size:26px;margin:38px 0 8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin:14px 0}
+img.chart{width:100%;height:auto;display:block}
+table{width:100%;border-collapse:collapse;font-size:16px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+th{font-family:var(--fm);font-size:12px;text-transform:uppercase;color:var(--muted)}td.n{font-family:var(--fm);text-align:right}th.n{text-align:right}
+tr.best td{font-weight:700;color:var(--accent)}
+ul{padding-left:20px}li{margin:4px 0}
+.calc label{display:block;font-weight:600;margin-top:10px}.calc input{width:100%}
+.calc output{font-family:var(--fm);color:var(--accent)}
+.res{font-size:20px;margin-top:14px}.res b{font-family:var(--fd);color:var(--good)}
+footer{color:var(--muted);font-size:14px;padding:40px 0;border-top:1px solid var(--line);margin-top:40px}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a href="../">← All projects</a>
+<div class="kicker">Forecasting · Retail optimization</div>
+<h1>Which opening hours actually pay?</h1>
+<p>I forecast daily and hourly revenue from 232,679 real transactions of a French bakery (Jan 2021 – Sep 2022), then used the forecasts to decide which open hours make money and which ones cost money.</p>
+</div></header>
+
+<main class="wrap">
+<div class="nums">
+<div class="num"><b>−18%</b><span>daily forecast error vs. the baseline model (WAPE 21.7% → 17.7%)</span></div>
+<div class="num"><b>−20%</b><span>hourly forecast error (WAPE 37.1% → 29.6%)</span></div>
+<div class="num"><b>20 of 81</b><span>open hours a week lose money at a 60% margin and €25 per open hour</span></div>
+<div class="num"><b>≈ €19,500</b><span>extra profit a year by cutting them (measured on actual holdout sales)</span></div>
+</div>
+
+<h2>1. Refining an existing forecast</h2>
+<p>The starting point is the simple rule many stores use: <i>expect the same as this weekday last week</i>. I tested it against Holt-Winters and a gradient-boosting model with calendar features (weekday, month, French public holidays), weekly lags and rolling averages. All three were scored on 12 unseen weeks: the summer peak and the drop afterwards.</p>
+<div class="card">
+<table>
+<tr><th>Model</th><th class="n">Daily WAPE</th><th class="n">Hourly WAPE</th></tr>
+<tr><td>Seasonal naive (same day last week)</td><td class="n">21.7%</td><td class="n">37.1%</td></tr>
+<tr><td>Holt-Winters</td><td class="n">38.6%</td><td class="n">–</td></tr>
+<tr class="best"><td>Gradient boosting</td><td class="n">17.7%</td><td class="n">29.6%</td></tr>
+</table>
+</div>
+<div class="card"><img class="chart" src="images/daily_forecast.png" alt="Daily revenue: actual vs baseline vs gradient boosting over the 12-week holdout" loading="lazy"></div>
+<p>Holt-Winters failed because its training window had no summer peak, so it could not see the level shift coming. The feature-based model could, and it follows the actual line much more closely than the baseline.</p>
+
+<h2>2. A new model, hour by hour</h2>
+<p>Opening hours are decided by the hour, so I built a second model from the ground up. It forecasts revenue for each weekday × hour, using the hour, same-hour lags, each hour's historical share of the day, and the daily forecast.</p>
+
+<h2>3. The hours-of-operation decision</h2>
+<p>Profit contribution of an hour = forecast revenue × gross margin − cost of being open (staff, energy, overhead). Green hours pay for themselves and red ones don't.</p>
+<div class="card"><img class="chart" src="images/hours_heatmap.png" alt="Heatmap of forecast profit contribution per weekday and hour" loading="lazy"></div>
+<ul>
+<li><b>8:00–12:00 is clearly profitable</b> every day; Sunday mornings are the best hours of the week.</li>
+<li><b>13:00, just before the lunch break, loses money</b> on every day. Starting the break an hour earlier is the easiest win.</li>
+<li><b>The last hour (19:00) and the 7:00 opening on Tue–Thu</b> don't cover their cost.</li>
+</ul>
+
+<h2>4. Sensitivity analysis</h2>
+<p>The margin and the hourly cost are assumptions, so here is how the answer moves when they change.</p>
+<div class="card"><img class="chart" src="images/sensitivity.png" alt="Hours to close per week versus hourly operating cost for three margins" loading="lazy"></div>
+<div class="card calc">
+<strong>Try your own assumptions</strong>
+<label>Cost per open hour: <output id="co">€25</output></label>
+<input id="cost" type="range" min="20" max="60" step="5" value="25">
+<label>Gross margin: <output id="mo">60%</output></label>
+<input id="margin" type="range" min="0.5" max="0.7" step="0.1" value="0.6">
+<div class="res" id="res"></div>
+</div>
+
+<h2>Method and limits</h2>
+<ul>
+<li>Cleaning: parsed prices, removed returns and corrections, and kept closed days and the midday break as zeros.</li>
+<li>Validation: a strict time-based holdout (the last 12 weeks), with no future data in any feature.</li>
+<li>Closing an hour may shift some demand to the next hour rather than lose it, so the profit gain is an upper bound.</li>
+<li>One store only. A chain would train one model across stores, with store-level features.</li>
+</ul>
+<p>Code, results and data instructions are on <a href="https://github.com/stambi292/stambi292.github.io/tree/main/retail-hours-forecasting">GitHub</a>. Tools: Python, pandas, scikit-learn, statsmodels, matplotlib.</p>
+</main>
+<footer><div class="wrap">Stephen tAMBI · Data: the public "French Bakery Daily Sales" dataset (Kaggle)</div></footer>
+<script>
+const S=[[20,.5,19,304],[20,.6,17,298],[20,.7,17,292],[25,.5,27,386],[25,.6,20,375],[25,.7,18,372],[30,.5,37,502],[30,.6,27,464],[30,.7,21,454],[35,.5,41,691],[35,.6,37,565],[35,.7,27,541],[40,.5,42,887],[40,.6,41,748],[40,.7,34,646],[45,.5,null,null],[50,.5,42,1307],[50,.6,42,1149],[50,.7,41,1009],[60,.5,42,1727],[60,.6,42,1569],[60,.7,42,1410]];
+const c=document.getElementById('cost'),m=document.getElementById('margin');
+function upd(){let cv=+c.value,mv=Math.round(+m.value*10)/10;
+document.getElementById('co').textContent='€'+cv;document.getElementById('mo').textContent=Math.round(mv*100)+'%';
+let r=S.filter(x=>x[2]!==null&&Math.abs(x[1]-mv)<.01).reduce((a,b)=>Math.abs(b[0]-cv)<Math.abs(a[0]-cv)?b:a);
+document.getElementById('res').innerHTML=`At €${r[0]}/hour and ${Math.round(mv*100)}% margin: close <b>${r[2]} hours</b> a week → about <b>€${(r[3]*52).toLocaleString('en')}</b> a year.`}
+c.oninput=m.oninput=upd;upd();
+</script>
+</body>
+</html>
